@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  license-db:
+    image: postgres:15
+    container_name: license_db_container
+    environment:
+      POSTGRES_DB: license_db
+      POSTGRES_USER: hand_db_admin
+      POSTGRES_PASSWORD: welcome123
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-net
+
+  app:
+    image: licenseservice-app:latest
+    container_name: spring_license_service
+    depends_on:
+      - license-db
+    ports:
+      - "8181:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://license-db:5432/license_db
+      SPRING_DATASOURCE_USERNAME: hand_db_admin
+      SPRING_DATASOURCE_PASSWORD: welcome123
+    networks:
+      - app-net
+
+volumes:
+  pgdata:
+
+networks:
+  app-net:
